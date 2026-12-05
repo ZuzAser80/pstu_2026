@@ -48,15 +48,20 @@ public class Dock : Organisation
         ShipDisplacement = random.Next(1000, 50000);
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
-        if (base.Equals(obj))
+        if (obj is Dock other && base.Equals(other))
         {
-            return ((Dock)obj).ShipsInDock == ShipsInDock
-            && ((Dock)obj).ShipType == ShipType
-            && ((Dock)obj).ShipDisplacement == ShipDisplacement;
+            return other.ShipsInDock == ShipsInDock
+                && other.ShipType == ShipType
+                && other.ShipDisplacement == ShipDisplacement;
         }
         return false;
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(base.GetHashCode(), ShipType, ShipsInDock, ShipDisplacement);
     }
 
     public override object Clone()

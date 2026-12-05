@@ -53,6 +53,11 @@ namespace Lab10
             return false;
         }
 
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(base.GetHashCode(), ProductType, EngineerCount);
+        }
+
         public override object Clone()
         {
             return new Factory(this);

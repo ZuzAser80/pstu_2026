@@ -49,15 +49,20 @@ namespace Lab10
             TextbookCount = random.Next(0, 500);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
-            if (base.Equals(obj))
+            if (obj is Library other && base.Equals(other))
             {
-                return ((Library)obj).BookCount == BookCount
-                && ((Library)obj).BookGenres == BookGenres
-                && ((Library)obj).TextbookCount == TextbookCount;
+                return other.BookCount == BookCount
+                    && other.BookGenres == BookGenres
+                    && other.TextbookCount == TextbookCount;
             }
             return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(base.GetHashCode(), BookGenres, BookCount, TextbookCount);
         }
 
         public override object Clone()

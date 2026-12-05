@@ -49,15 +49,20 @@ namespace Lab10
             InsuranceFund = random.Next(1000, 100000);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
-            if (base.Equals(obj))
+            if (obj is InsuranceCompany other && base.Equals(other))
             {
-                return ((InsuranceCompany)obj).ClientCount == ClientCount
-                && ((InsuranceCompany)obj).InsuranceType == InsuranceType
-                && ((InsuranceCompany)obj).InsuranceFund == InsuranceFund;
+                return other.ClientCount == ClientCount
+                    && other.InsuranceType == InsuranceType
+                    && other.InsuranceFund == InsuranceFund;
             }
             return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(base.GetHashCode(), InsuranceType, ClientCount, InsuranceFund);
         }
 
         public override object Clone()

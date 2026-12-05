@@ -1,12 +1,11 @@
 ﻿using System;
-using System.Data.SqlTypes;
-using System.Linq;
 using LabsUtil;
 
 namespace Lab10
 {
     public class Organisation : IComparable, IInit, ICloneable
     {
+
         public string Address { get; private set; }
         private string _name = "";
         public string Name
@@ -16,7 +15,7 @@ namespace Lab10
             {
                 if (value == "")
                 {
-                    System.Console.WriteLine($"Tried setting an empty name to: {this._name}");
+                    Console.WriteLine($"Tried setting an empty name to: {this._name}");
                     return;
                 }
                 _name = value;
@@ -50,40 +49,107 @@ namespace Lab10
             Address = mold.Address;
             Name = mold.Name;
             AnnualMoneyEarned = mold.AnnualMoneyEarned;
-            Workers = mold.Workers.Select(worker => new Worker(worker)).ToArray();
+            Workers = CopyWorkers(mold.Workers);
         }
 
         #endregion
 
+        #region Queries
+
+        private static Worker[] CopyWorkers(Worker[] workers)
+        {
+            var copy = new Worker[workers.Length];
+            for (int i = 0; i < workers.Length; i++)
+            {
+                copy[i] = new Worker(workers[i]);
+            }
+
+            return copy;
+        }
+
         public string[] GetWorkerNamesWithMinExperience(int minExperience)
         {
-            return Workers
-                .Where(worker => worker.Experience >= minExperience)
-                .Select(worker => worker.Name)
-                .ToArray();
+            int count = 0;
+            foreach (var worker in Workers)
+            {
+                if (worker.Experience >= minExperience)
+                {
+                    count++;
+                }
+            }
+
+            var names = new string[count];
+            int index = 0;
+            foreach (var worker in Workers)
+            {
+                if (worker.Experience >= minExperience)
+                {
+                    names[index] = worker.Name;
+                    index++;
+                }
+            }
+
+            return names;
         }
 
         public string[] GetWorkerNamesByWorkshop(string workshop)
         {
-            return Workers
-                .Where(worker => worker.Workshop == workshop)
-                .Select(worker => worker.Name)
-                .ToArray();
+            int count = 0;
+            foreach (var worker in Workers)
+            {
+                if (worker.Workshop == workshop)
+                {
+                    count++;
+                }
+            }
+
+            var names = new string[count];
+            int index = 0;
+            foreach (var worker in Workers)
+            {
+                if (worker.Workshop == workshop)
+                {
+                    names[index] = worker.Name;
+                    index++;
+                }
+            }
+
+            return names;
         }
 
         public string[] GetWorkerNamesByProfession(string profession)
         {
-            return Workers
-                .Where(worker => worker.Profession == profession)
-                .Select(worker => worker.Name)
-                .ToArray();
+            int count = 0;
+            foreach (var worker in Workers)
+            {
+                if (worker.Profession == profession)
+                {
+                    count++;
+                }
+            }
+
+            var names = new string[count];
+            int index = 0;
+            foreach (var worker in Workers)
+            {
+                if (worker.Profession == profession)
+                {
+                    names[index] = worker.Name;
+                    index++;
+                }
+            }
+
+            return names;
         }
+        #endregion
 
         public virtual void Show()
         {
-            System.Console.WriteLine($"ORGANISATION: {Name}, located at: {Address}, earning: {AnnualMoneyEarned}");
+            Console.WriteLine($"ORGANISATION: {Name}, located at: {Address}, earning: {AnnualMoneyEarned}");
         }
 
+        #region Init
+        
         public virtual void Init()
         {
 
@@ -98,20 +164,24 @@ namespace Lab10
 
         public virtual void RandomInit()
         {
-            Name = System.Guid.NewGuid().ToString();
-            Address = System.Guid.NewGuid().ToString();
+            Name = Guid.NewGuid().ToString();
+            Address = Guid.NewGuid().ToString();
             AnnualMoneyEarned = random.Next(100, 10000);
             int workerCount = random.Next(1, 15);
             Workers = new Worker[workerCount];
             for (int i = 0; i < workerCount; i++)
             {
                 Workers[i] = new Worker(
-                    System.Guid.NewGuid().ToString(),
+                    Guid.NewGuid().ToString(),
                     random.Next(0, 40),
-                    System.Guid.NewGuid().ToString(),
-                    System.Guid.NewGuid().ToString());
+                    Guid.NewGuid().ToString(),
+                    Guid.NewGuid().ToString());
             }
         }
+
+        #endregion
+
+        #region Comparable
 
         public override bool Equals(object? obj)
         {
@@ -119,18 +189,47 @@ namespace Lab10
             {
                 return false;
             }
+
             var other = (Organisation)obj;
+            if (GetHashCode() != other.GetHashCode())
+            {
+                return false;
+            }
+
             if (other.Name != Name || other.Address != Address || other.AnnualMoneyEarned != AnnualMoneyEarned)
             {
                 return false;
             }
 
-            return other.Workers.SequenceEqual(Workers);
+            if (other.Workers.Length != Workers.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < Workers.Length; i++)
+            {
+                if (!Workers[i].Equals(other.Workers[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public override int GetHashCode()
         {
-            return Name.GetHashCode() * 17 + this.WorkerCount.GetHashCode();
+            var hash = new HashCode();
+            hash.Add(GetType());
+            hash.Add(Name);
+            hash.Add(Address);
+            hash.Add(AnnualMoneyEarned);
+            foreach (var worker in Workers)
+            {
+                hash.Add(worker);
+            }
+
+            return hash.ToHashCode();
         }
 
         public int CompareTo(object? obj)
@@ -142,6 +241,8 @@ namespace Lab10
             return AnnualMoneyEarned.CompareTo(other.AnnualMoneyEarned);
         }
 
+        #endregion
+
         public Organisation ShallowCopy() //поверхностное копирование
         {
             return (Organisation)this.MemberwiseClone();
@@ -149,47 +250,7 @@ namespace Lab10
 
         public virtual object Clone()
         {
-            return new Organisation("Клон " + this.Name, this.Address, this.AnnualMoneyEarned, this.Workers.Select(worker => new Worker(worker)).ToArray());
+            return new Organisation("Клон " + this.Name, this.Address, this.AnnualMoneyEarned, CopyWorkers(this.Workers));
         }
     }
-
-    public class NameComparer : IComparer<Organisation>
-    {
-        public int Compare(Organisation? x, Organisation? y)
-        {
-            if (x is null || y is null)
-                return 0;
-            return string.Compare(x.Name, y.Name, StringComparison.Ordinal);
-        }
-    }
-
-    public class InitClass : IInit
-    {
-        public string Caption { get; private set; }
-        public int Value { get; private set; }
-
-        public InitClass()
-        {
-            Caption = "";
-            Value = 0;
-        }
-
-        public void Init()
-        {
-            Caption = PstuUtil.TryReadT<string>("Caption: ");
-            Value = PstuUtil.TryReadT<int>("Value: ");
-        }
-
-        public void RandomInit()
-        {
-            Caption = System.Guid.NewGuid().ToString();
-            Value = new Random().Next(0, 1000);
-        }
-
-        public void Show()
-        {
-            System.Console.WriteLine($"INIT CLASS: {Caption}, value: {Value}");
-        }
-    }
-
 }
